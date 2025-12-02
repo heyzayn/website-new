@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Creative Development — MultiService</title>
+  <meta name="description" content="MultiService: Rides, Food, Shopping, Payments, Jobs — with integrated chat support." />
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent:#4f46e5;
+      --accent-2:#06b6d4;
+      --glass: rgba(79,70,229,0.06);
+      --radius:12px;
+      --shadow: 0 10px 40px rgba(12,18,31,0.08);
+      --success:#10b981;
+      --danger:#ef4444;
+      --glass-2: rgba(15,23,42,0.03);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background: linear-gradient(180deg,#ffffff 0%, #f3f6fb 100%); color:#0f172a; -webkit-font-smoothing:antialiased;
+    }
+    a{color:inherit;text-decoration:none}
+    button{font-family:inherit}
+
+    .wrap{max-width:1200px;margin:28px auto;padding:0 20px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
+    .brand{display:flex;align-items:center;gap:14px;cursor:pointer}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ec4899);display:flex;align-items:center;justify-content:center;color:white;font-weight:800;box-shadow:0 10px 30px rgba(79,70,229,0.15)}
+    .brand h1{margin:0;font-size:18px}
+    nav{display:flex;gap:12px;align-items:center}
+    nav a{padding:8px 12px;border-radius:8px;color:var(--muted);font-weight:600}
+    nav a.active{background:var(--glass);color:var(--accent)}
+    .actions{display:flex;gap:10px;align-items:center}
+
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:24px;align-items:start;margin-top:12px}
+    .card{background:var(--card);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);border:1px solid var(--glass-2)}
+    .hero h2{margin:0 0 8px 0;font-size:26px;line-height:1.06}
+    .lead{color:var(--muted);margin:0 0 16px 0}
+    .cta-row{display:flex;gap:10px;align-items:center}
+    .btn{padding:10px 14px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent),#fb7185);color:white;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(79,70,229,0.12)}
+    .btn.ghost{background:transparent;border:1px solid rgba(15,23,42,0.06);color:var(--muted);font-weight:600}
+
+    .grid{display:grid;gap:16px}
+    .services{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+    .svc{padding:16px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfbff);border:1px solid rgba(15,23,42,0.03);cursor:pointer;transition:transform .28s, box-shadow .28s}
+    .svc:hover{transform:translateY(-8px);box-shadow:0 18px 50px rgba(15,23,42,0.08)}
+    .svc h4{margin:0 0 8px 0}
+    .muted{color:var(--muted);font-size:14px}
+
+    .mini{display:flex;flex-direction:column;gap:12px}
+    .stat{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;background:linear-gradient(90deg,#fbfbff,#ffffff);border:1px solid rgba(15,23,42,0.03)}
+    .recommend{padding:12px;border-radius:10px;background:linear-gradient(90deg,rgba(79,70,229,0.06),rgba(6,182,212,0.04));border:1px solid rgba(15,23,42,0.03)}
+
+    .jobs{margin-top:16px;display:grid;gap:10px}
+    .job{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;border:1px solid rgba(15,23,42,0.03);background:#fff}
+
+    .logos{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+    .logo-badge{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:#fff;border:1px solid rgba(15,23,42,0.04);box-shadow:0 6px 18px rgba(12,18,31,0.04);font-weight:700;font-size:13px}
+
+    .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:12px}
+    .product{background:#fff;padding:12px;border-radius:10px;border:1px solid rgba(15,23,42,0.03);display:flex;flex-direction:column;gap:8px}
+    .product img{width:100%;height:120px;object-fit:cover;border-radius:8px;background:#f3f4f6}
+
+    .monet{display:grid;gap:10px;margin-top:16px}
+    .monet .row{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:10px;background:#fff;border:1px solid rgba(15,23,42,0.03)}
+    .monet .icon{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),#06b6d4);color:white;font-weight:700}
+
+    .contact-grid{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:18px}
+    .contact-form input, .contact-form textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(15,23,42,0.06);margin-bottom:10px;font-size:14px}
+    .contact-form textarea{min-height:120px;resize:vertical}
+
+    .chat-bubble{position:fixed;right:24px;bottom:24px;width:60px;height:60px;border-radius:999px;background:linear-gradient(135deg,var(--accent),#fb7185);display:flex;align-items:center;justify-content:center;color:white;font-weight:800;cursor:pointer;box-shadow:0 20px 50px rgba(79,70,229,0.16);z-index:999}
+    .chat-panel{position:fixed;right:24px;bottom:100px;width:420px;max-width:calc(100% - 40px);border-radius:12px;background:#fff;box-shadow:0 30px 80px rgba(2,6,23,0.12);display:none;flex-direction:column;overflow:hidden;z-index:1000}
+    .chat-panel.show{display:flex}
+    .chat-header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(2,6,23,0.04)}
+    .chat-body{padding:12px;max-height:360px;overflow:auto;background:linear-gradient(180deg,#f8fafc,#ffffff)}
+    .chat-footer{display:flex;gap:8px;padding:10px;border-top:1px solid rgba(2,6,23,0.04)}
+    .input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(2,6,23,0.06)}
+
+    .msg{display:inline-block;padding:10px;border-radius:10px;max-width:80%;line-height:1.3;margin:6px 0}
+    .msg.user{background:linear-gradient(90deg,#06b6d4,#3b82f6);color:white;align-self:flex-end;border-bottom-right-radius:4px}
+    .msg.bot{background:#f1f5f9;color:#0f172a}
+
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:none;align-items:center;justify-content:center;z-index:1200}
+    .modal-backdrop.show{display:flex}
+    .modal{width:540px;max-width:94%;background:white;padding:18px;border-radius:12px;box-shadow:0 30px 80px rgba(2,6,23,0.14)}
+    .auth-grid{display:grid;grid-template-columns:1fr 300px;gap:12px}
+    .auth-side{background:linear-gradient(180deg,var(--accent),#06b6d4);color:white;border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
+    .auth-form input{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(15,23,42,0.06);margin-bottom:10px;font-size:14px}
+
+    .helper{font-size:13px;color:var(--muted)}
+
+    footer{margin-top:30px;padding:18px;text-align:center;color:var(--muted);font-size:13px}
+
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr}
+      .contact-grid{grid-template-columns:1fr}
+      .auth-grid{grid-template-columns:1fr}
+      nav a{display:none}
+      .chat-panel{right:12px;left:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand" onclick="goTop()">
+        <div class="logo">MS</div>
+        <div>
+          <h1>Creative Development</h1>
+          <div class="helper">MultiService • Support & Shortcuts</div>
+        </div>
+      </div>
+
+      <nav aria-label="Main nav">
+        <a href="#" class="active" onclick="goTop()">Home</a>
+        <a href="#" onclick="scrollTo('services')">Services</a>
+        <a href="#" onclick="scrollTo('jobs')">Jobs</a>
+        <a href="#" onclick="scrollTo('contact')">Contact</a>
+        <a href="#" onclick="scrollTo('monet')">Monetization</a>
+      </nav>
+
+      <div class="actions" id="userArea">
+        <div id="authButtons">
+          <button class="btn ghost" onclick="openAuth('login')">Login</button>
+          <button class="btn" onclick="openAuth('signup')">Sign Up</button>
+        </div>
+        <div id="profileArea" style="display:none"></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="top">
+        <div class="card">
+          <h2>All your daily services — one unified platform</h2>
+          <p class="lead">Access rides, food, shopping, payments and jobs — with an integrated support assistant to guide you.</p>
+
+          <div class="cta-row">
+            <button class="btn" onclick="scrollTo('services')">Explore Services</button>
+            <button class="btn ghost" onclick="openAuth('signup')">Create Account</button>
+          </div>
+
+          <div class="grid services" id="services" style="margin-top:18px">
+            <div class="svc" onclick="openAffiliate('https://www.olacabs.com')"><h4>🚗 Rides</h4><div class="muted">Ola / Uber / Rapido</div></div>
+            <div class="svc" onclick="openAffiliate('https://www.swiggy.com')"><h4>🍔 Food & Grocery</h4><div class="muted">Swiggy / Zomato / Blinkit</div></div>
+            <div class="svc" onclick="openAffiliate('https://www.flipkart.com')"><h4>🛒 Shopping</h4><div class="muted">Flipkart / Amazon / Meesho</div></div>
+            <div class="svc" onclick="openAffiliate('https://www.blinkit.com')"><h4>🛍️ Quick Grocery</h4><div class="muted">Blinkit / Zepto</div></div>
+            <div class="svc" onclick="scrollTo('jobs')"><h4>📄 Jobs & Freelance</h4><div class="muted">Apna / Indeed / Fiverr</div></div>
+            <div class="svc" onclick="openAffiliate('https://www.naukri.com')"><h4>🏢 Employer Listings</h4><div class="muted">Paid job listings & employer posts</div></div>
+          </div>
+
+          <div class="logos" style="margin-top:18px">
+            <div class="logo-badge" title="Ola">OLA</div>
+            <div class="logo-badge" title="Uber">UBER</div>
+            <div class="logo-badge" title="Swiggy">SWIGGY</div>
+            <div class="logo-badge" title="Zomato">ZOMATO</div>
+            <div class="logo-badge" title="Flipkart">FLIPKART</div>
+            <div class="logo-badge" title="Amazon">AMAZON</div>
+            <div class="logo-badge" title="Meesho">MEESHO</div>
+            <div class="logo-badge" title="Blinkit">BLINKIT</div>
+            <div class="logo-badge" title="Apna">APNA</div>
+            <div class="logo-badge" title="Indeed">INDEED</div>
+            <div class="logo-badge" title="Fiverr">FIVERR</div>
+          </div>
+
+          <h4 style="margin-top:18px;margin-bottom:8px">Featured products</h4>
+          <div class="products" aria-label="Featured shopping products">
+            <div class="product">
+              <img src="https://images-na.ssl-images-amazon.com/images/I/71f2d3Jj1GL._AC_UX679_.jpg" alt="Wireless Earbuds">
+              <div style="font-weight:700">Wireless Earbuds</div>
+              <div class="muted">Amazon • ₹999</div>
+              <div style="margin-top:8px"><button class="btn ghost" onclick="openAffiliate('https://www.amazon.in/s?k=wireless+earbuds')">View</button></div>
+            </div>
+            <div class="product">
+              <img src="https://rukminim1.flixcart.com/image/312/312/ktxknow0/mobile/h/f/6/redmi-10a-mzb0k3in-original-imag6yfrzu8xk7y8.jpeg" alt="Budget Phone">
+              <div style="font-weight:700">Budget Phone</div>
+              <div class="muted">Flipkart • ₹6,999</div>
+              <div style="margin-top:8px"><button class="btn ghost" onclick="openAffiliate('https://www.flipkart.com/search?q=budget+phone')">View</button></div>
+            </div>
+            <div class="product">
+              <img src="https://m.media-amazon.com/images/I/61L6YlXsrJL._AC_UL480_FMwebp_QL65_.jpg" alt="Backpack">
+              <div style="font-weight:700">Backpack</div>
+              <div class="muted">Meesho • ₹799</div>
+              <div style="margin-top:8px"><button class="btn ghost" onclick="openAffiliate('https://www.meesho.com/search?q=backpack')">View</button></div>
+            </div>
+          </div>
+
+        </div>
+
+        <aside class="mini">
+          <div class="card stat">
+            <div>
+              <div class="muted">Balance</div>
+              <div style="font-weight:800;font-size:18px">₹ 1,250</div>
+            </div>
+            <div class="muted">Active: 12</div>
+          </div>
+
+          <div class="card recommend">
+            <div style="font-weight:700">Recommended Job</div>
+            <div class="muted" style="margin-top:6px">Delivery Partner — 2.8 km away • Match 86%</div>
+            <div style="margin-top:10px"><button class="btn ghost" onclick="scrollTo('jobs')">View Jobs</button></div>
+          </div>
+
+          <div class="card" style="padding:14px">
+            <div style="font-weight:700">Monetization</div>
+            <div class="muted" style="margin-top:8px">Ads • Affiliate • Freelance fees • Paid listings • Learning content</div>
+            <div style="margin-top:10px"><button class="btn ghost" onclick="scrollTo('monet')">Details</button></div>
+          </div>
+        </aside>
+      </section>
+
+      <section id="jobs" style="margin-top:18px">
+        <div class="card">
+          <h3 style="margin:0 0 8px 0">Jobs & Gigs</h3>
+          <p class="muted" style="margin:0 0 12px 0">Find quick earnings and flexible work — smart matching suggests suitable roles.</p>
+
+          <div class="jobs">
+            <div class="job">
+              <div>
+                <div style="font-weight:700">Delivery Partner</div>
+                <div class="muted">₹500/day • 2.3 km away • 4 openings</div>
+              </div>
+              <div><button class="btn" onclick="applyJob('Delivery Partner')">Apply</button></div>
+            </div>
+
+            <div class="job">
+              <div>
+                <div style="font-weight:700">Sales Executive</div>
+                <div class="muted">Office • ₹15,000/month • 4 openings</div>
+              </div>
+              <div><button class="btn" onclick="applyJob('Sales Executive')">Apply</button></div>
+            </div>
+
+            <div class="job">
+              <div>
+                <div style="font-weight:700">Logo Designer (Freelance)</div>
+                <div class="muted">Remote • ₹1,000 • 3 days</div>
+              </div>
+              <div><button class="btn" onclick="applyJob('Logo Designer')">Apply</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="monet" style="margin-top:18px">
+        <div class="card">
+          <h3 style="margin:0 0 8px 0">Monetization & Business Model</h3>
+          <p class="muted" style="margin:0 0 12px 0">Multiple revenue streams for sustainability.</p>
+
+          <div class="monet">
+            <div class="row">
+              <div class="icon">ADS</div>
+              <div>
+                <div style="font-weight:700">1. Advertisements</div>
+                <div class="muted">Display ads in measured places such as home feed and job listings. Use ad networks or direct sponsors.</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="icon">AFF</div>
+              <div>
+                <div style="font-weight:700">2. Affiliate commissions</div>
+                <div class="muted">Affiliate links and referral programs with partner platforms (Ola, Uber, Amazon, Flipkart, etc.).</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="icon">F</div>
+              <div>
+                <div style="font-weight:700">3. Freelancing project fees</div>
+                <div class="muted">Collect a small platform fee or commission on freelance jobs and completed projects.</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="icon">J</div>
+              <div>
+                <div style="font-weight:700">4. Paid employer job listings</div>
+                <div class="muted">Employers can pay to promote job posts or access premium candidate matching features.</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="icon">L</div>
+              <div>
+                <div style="font-weight:700">5. Learning content & templates</div>
+                <div class="muted">Sell courses, micro-learning modules and templates to creators and users.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" style="margin-top:18px">
+        <div class="contact-grid">
+          <div class="card contact-form">
+            <h3 style="margin-top:0">Contact & Support</h3>
+            <p class="muted">Use the form below — it will open your mail client to send the message.</p>
+
+            <input id="cname" placeholder="Your name" />
+            <input id="cemail" placeholder="Your email" />
+            <input id="csubject" placeholder="Subject" />
+            <textarea id="cmessage" placeholder="Message"></textarea>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn" onclick="sendContact()">Send Message</button>
+              <button class="btn ghost" onclick="printPage()">Print / Save</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h4 style="margin:0 0 8px 0">Partner Links & Resources</h4>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+              <a href="#" onclick="openAffiliate('https://www.olacabs.com')">Ola / Uber</a>
+              <a href="#" onclick="openAffiliate('https://www.swiggy.com')">Swiggy / Zomato</a>
+              <a href="#" onclick="openAffiliate('https://www.flipkart.com')">Flipkart / Amazon</a>
+              <a href="#" onclick="openAffiliate('https://www.apna.co')">Apna / Indeed</a>
+              <a href="#" onclick="openAffiliate('https://www.fiverr.com')">Fiverr / Freelancer</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      Creative Development — MultiService
+    </footer>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat-bubble" id="chatBubble" onclick="toggleChat()">💬</div>
+  <div class="chat-panel" id="chatPanel" role="dialog" aria-label="Support chat">
+    <div class="chat-header">
+      <div style="display:flex;gap:10px;align-items:center">
+        <div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(90deg,var(--accent),#fb7185);display:flex;align-items:center;justify-content:center;color:white;font-weight:800">S</div>
+        <div>
+          <div style="font-weight:700">Support Assistant</div>
+          <div class="helper">Automated suggestions & human support</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div id="modeTag" class="helper">Mode: Assistant</div>
+        <button class="btn ghost" onclick="clearChat()">Clear</button>
+        <button class="btn ghost" onclick="downloadChat()">Download</button>
+        <button class="btn ghost" onclick="toggleChat()">Close</button>
+      </div>
+    </div>
+
+    <div class="chat-body" id="chatBody" aria-live="polite"></div>
+
+    <div style="display:flex;flex-direction:column">
+      <div style="display:flex;gap:8px;padding:10px;border-top:1px solid rgba(2,6,23,0.04);flex-wrap:wrap">
+        <button class="btn ghost" onclick="sendQuick('Track my order')">Track Order</button>
+        <button class="btn ghost" onclick="sendQuick('Book a ride nearby')">Book Ride</button>
+        <button class="btn ghost" onclick="sendQuick('Find jobs near me')">Find Jobs</button>
+        <button class="btn ghost" onclick="sendQuick('Payment failed')">Payment Help</button>
+        <button class="btn" onclick="switchToHuman()">Talk to Human</button>
+      </div>
+
+      <div class="chat-footer">
+        <input id="chatInput" class="input" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="btn" onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModal(event)">
+    <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    function openAffiliate(url){ window.open(url,'_blank'); }
+    function scrollTo(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+    function goTop(){ window.scrollTo({top:0,behavior:'smooth'}); }
+
+    // AUTH
+    const modalBackdrop = $('#modalBackdrop');
+    const modal = $('#modal');
+    function openAuth(type){ modalBackdrop.classList.add('show'); renderAuth(type); }
+    function closeModal(e){ if(e && e.target !== modalBackdrop) return; modalBackdrop.classList.remove('show'); setTimeout(()=> modal.innerHTML='', 200); }
+
+    function renderAuth(type){
+      if(type === 'login'){
+        modal.innerHTML = `
+          <div style="display:flex;gap:12px;align-items:stretch">
+            <div style="flex:1">
+              <h3 style="margin:0 0 10px 0">Login</h3>
+              <div class="auth-form">
+                <input id="loginEmail" placeholder="Email" />
+                <input id="loginPass" type="password" placeholder="Password" />
+                <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+                  <label style="font-size:13px;color:var(--muted)"><input type="checkbox" id="remember"> Remember me</label>
+                  <a href="#" style="margin-left:auto;font-size:13px;color:var(--muted)" onclick="forgotPassword()">Forgot?</a>
+                </div>
+                <div style="display:flex;gap:8px;justify-content:flex-end">
+                  <button class="btn ghost" onclick="closeModal(event)">Cancel</button>
+                  <button class="btn" onclick="doLogin()">Login</button>
+                </div>
+                <div class="helper" style="margin-top:8px">No account? <a href="#" onclick="renderAuth('signup')">Create one</a></div>
+              </div>
+            </div>
+            <div style="width:260px">
+              <div style="background:linear-gradient(180deg,var(--accent),#06b6d4);padding:18px;border-radius:8px;color:white;text-align:center">
+                <div style="font-weight:800;font-size:18px">Secure access</div>
+                <div style="margin-top:8px">Sign in to save preferences and applications.</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if(type === 'signup'){
+        modal.innerHTML = `
+          <div style="display:flex;gap:12px;align-items:stretch">
+            <div style="flex:1">
+              <h3 style="margin:0 0 10px 0">Create account</h3>
+              <div class="auth-form">
+                <input id="suName" placeholder="Full name" />
+                <input id="suEmail" placeholder="Email" />
+                <input id="suPass" type="password" placeholder="Choose a password" />
+                <div style="display:flex;gap:8px;justify-content:flex-end">
+                  <button class="btn ghost" onclick="closeModal(event)">Cancel</button>
+                  <button class="btn" onclick="doSignup()">Create Account</button>
+                </div>
+                <div class="helper" style="margin-top:8px">Already have an account? <a href="#" onclick="renderAuth('login')">Login</a></div>
+              </div>
+            </div>
+            <div style="width:260px">
+              <div style="background:linear-gradient(180deg,#06b6d4,var(--accent));padding:18px;border-radius:8px;color:white;text-align:center">
+                <div style="font-weight:800;font-size:18px">Quick start</div>
+                <div style="margin-top:8px">Create your account to start using all features.</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if(type === 'profile'){
+        const u = getCurrentUser(); if(!u) return renderAuth('login');
+        modal.innerHTML = `
+          <h3 style="margin:0 0 10px 0">Profile</h3>
+          <div class="auth-form">
+            <input id="pfName" value="${u.name}" />
+            <input id="pfEmail" value="${u.email}" disabled />
+            <div style="display:flex;gap:8px;justify-content:flex-end">
+              <button class="btn ghost" onclick="closeModal(event)">Close</button>
+              <button class="btn" onclick="updateProfile()">Save</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function usersKey(){ return 'ms_users_live' }
+    function getUsers(){ return JSON.parse(localStorage.getItem(usersKey()) || '{}') }
+    function setUsers(u){ localStorage.setItem(usersKey(), JSON.stringify(u)) }
+
+    function doSignup(){
+      const name = $('#suName').value.trim();
+      const email = $('#suEmail').value.trim().toLowerCase();
+      const pass = $('#suPass').value;
+      if(!name || !email || !pass){ alert('Please fill all fields'); return; }
+      const users = getUsers();
+      if(users[email]){ alert('Account already exists'); return; }
+      users[email] = {name, email, pass};
+      setUsers(users);
+      setLoggedIn(email);
+      closeModal();
+      alert('Account created');
+    }
+
+    function doLogin(){
+      const email = $('#loginEmail').value.trim().toLowerCase();
+      const pass = $('#loginPass').value;
+      const users = getUsers();
+      if(!users[email] || users[email].pass !== pass){ alert('Invalid credentials'); return; }
+      setLoggedIn(email);
+      closeModal();
+      alert('Welcome back, ' + users[email].name);
+    }
+
+    function setLoggedIn(email){ localStorage.setItem('ms_current_user', email); renderUser(); }
+    function getCurrentUser(){ const email = localStorage.getItem('ms_current_user'); const users = getUsers(); return email ? users[email] : null; }
+    function logout(){ localStorage.removeItem('ms_current_user'); renderUser(); }
+    function renderUser(){ const area = $('#profileArea'); const auth = $('#authButtons'); const u = getCurrentUser(); if(u){ auth.style.display='none'; area.style.display='block'; area.innerHTML = `<div style="display:flex;gap:10px;align-items:center"><div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#06b6d4,#3b82f6);display:flex;align-items:center;justify-content:center;color:white;font-weight:800">${u.name.split(' ').map(x=>x[0])[0]}</div><div style="text-align:left"><div style="font-weight:700">${u.name}</div><div class="helper">${u.email}</div></div><div style="margin-left:10px"><button class="btn ghost" onclick="openAuth('profile')">Profile</button><button class="btn ghost" onclick="logout()">Logout</button></div></div>`; } else { area.style.display='none'; auth.style.display='flex'; } }
+    function updateProfile(){ const name = $('#pfName').value.trim(); const email = $('#pfEmail').value; const users = getUsers(); if(users[email]){ users[email].name = name; setUsers(users); alert('Saved'); closeModal(); renderUser(); } }
+    function forgotPassword(){ alert('Please contact support to reset your password.'); }
+
+    renderUser();
+
+    // CHAT
+    const chatPanel = $('#chatPanel');
+    const chatBody = $('#chatBody');
+    const chatInput = $('#chatInput');
+    const modeTag = $('#modeTag');
+
+    let chatMode = localStorage.getItem('ms_mode_live') || 'Assistant';
+    let chatMessages = JSON.parse(localStorage.getItem('ms_msgs_live') || '[]');
+    modeTag.textContent = 'Mode: ' + chatMode;
+
+    function toggleChat(){ chatPanel.classList.toggle('show'); chatPanel.setAttribute('aria-hidden', !chatPanel.classList.contains('show')); if(chatPanel.classList.contains('show')) setTimeout(()=> chatInput.focus(), 150); renderChat(); }
+
+    function renderChat(){ chatBody.innerHTML = ''; if(chatMessages.length === 0) addSystem('Hello! Support Assistant here. Try: "Book a ride", "Order food", "Find jobs", "Payment help".'); chatMessages.forEach(m => { const d = document.createElement('div'); d.className = 'msg ' + (m.from === 'user' ? 'user' : 'bot'); d.innerHTML = `<div>${escapeHtml(m.text)}</div><div class="helper" style="margin-top:6px">${m.time}</div>`; chatBody.appendChild(d); }); chatBody.scrollTop = chatBody.scrollHeight; }
+
+    function addSystem(text){ const t=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); chatMessages.push({from:'bot',text,time:t}); localStorage.setItem('ms_msgs_live', JSON.stringify(chatMessages)); renderChat(); }
+    function addUser(text){ const t=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); chatMessages.push({from:'user',text,time:t}); localStorage.setItem('ms_msgs_live', JSON.stringify(chatMessages)); renderChat(); }
+
+    function sendMessage(){ const v = chatInput.value.trim(); if(!v) return; chatInput.value=''; addUser(v); if(chatMode === 'Assistant') handleAssistant(v); else handleHuman(v); }
+    function sendQuick(text){ addUser(text); if(chatMode === 'Assistant') handleAssistant(text); else handleHuman(text); }
+    function clearChat(){ if(confirm('Clear chat history?')){ chatMessages=[]; localStorage.removeItem('ms_msgs_live'); renderChat(); } }
+    function downloadChat(){ const lines = chatMessages.map(m=>`${m.time} [${m.from}]: ${m.text}`); const blob=new Blob([lines.join('\n')],{type:'text/plain'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='chat.txt'; a.click(); URL.revokeObjectURL(url); }
+
+    function switchToHuman(){ chatMode='Human'; localStorage.setItem('ms_mode_live',chatMode); modeTag.textContent='Mode: ' + chatMode; addSystem('Connecting to Human Support...'); setTimeout(()=> addSystem('Human Agent: Hello! How can I assist you today?'),900); }
+    function switchToAssistant(){ chatMode='Assistant'; localStorage.setItem('ms_mode_live',chatMode); modeTag.textContent='Mode: ' + chatMode; addSystem('Switched to Assistant mode.'); }
+
+    function handleAssistant(txt){
+      const t = txt.toLowerCase();
+      setTimeout(()=> {
+        if(t.includes('ride')||t.includes('ola')||t.includes('uber')) addSystem('Use the Rides shortcut — click the Ola / Uber link in Services.');
+        else if(t.includes('food')||t.includes('swiggy')||t.includes('zomato')||t.includes('grocery')) addSystem('Open Food & Grocery from Services. For express, use Blinkit/Zepto.');
+        else if(t.includes('job')||t.includes('freelance')||t.includes('apna')) addSystem('Jobs are listed in Jobs section. Tell me your skills and I will suggest matches.');
+        else if(t.includes('payment')||t.includes('upi')||t.includes('paytm')) addSystem('Payment help: check transaction ID in your payment app. Use Payments shortcut for guidance.');
+        else if(t.includes('how')||t.includes('help')) addSystem('Guide: Choose category → use Support Assistant for step-by-step help → Talk to Human for complex issues.');
+        else addSystem('Sorry, I did not understand fully. Try: "Book a ride", "Order food", "Find jobs", "Payment help".');
+      }, 600 + Math.random()*500)
+    }
+
+    function handleHuman(txt){ setTimeout(()=> addSystem(`Human Agent: I have noted your request — You said: "${txt}"`), 900 + Math.random()*1200); }
+
+    function applyJob(title){ const u = getCurrentUser(); if(!u){ if(confirm('Login required to apply. Login now?')) openAuth('login'); return; } if(confirm('Apply to ' + title + '?')) alert('Applied.'); }
+
+    function sendContact(){ const name = $('#cname').value.trim(); const email = $('#cemail').value.trim(); const subject = $('#csubject').value.trim(); const message = $('#cmessage').value.trim(); if(!name || !email || !subject || !message){ alert('Please fill all fields'); return; } const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`); window.location.href = `mailto:contact@example.com?subject=${encodeURIComponent(subject)}&body=${body}`; }
+    function printPage(){ window.print(); }
+    function escapeHtml(str){ return String(str).replace(/[&<>"']/g, s=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' }[s])); }
+
+    if(!localStorage.getItem('ms_msgs_live')) addSystem('Welcome! Try: "Order food", "Book ride", "Find jobs", "Payment help"');
+
+    document.addEventListener('keydown', e => { if((e.ctrlKey||e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); toggleChat(); } });
+
+    // expose globals
+    window.openAffiliate = openAffiliate;
+    window.toggleChat = toggleChat;
+    window.sendQuick = sendQuick;
+    window.sendMessage = sendMessage;
+    window.clearChat = clearChat;
+    window.downloadChat = downloadChat;
+    window.switchToHuman = switchToHuman;
+    window.switchToAssistant = switchToAssistant;
+    window.openAuth = openAuth;
+    window.closeModal = closeModal;
+    window.applyJob = applyJob;
+    window.sendContact = sendContact;
+    window.goTop = goTop;
+    window.scrollTo = scrollTo;
+
+    // render user on load
+    renderUser();
+  </script>
+</body>
+</html>
